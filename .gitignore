@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 src/build/
 src/dist/
+
+# Not distributed via git clone (kept locally)
+windows/
+QTL-seq_GUI_Manual.pdf

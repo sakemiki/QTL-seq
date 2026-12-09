@@ -9,9 +9,9 @@ This repository contains:
 | macOS application | [Releases](https://github.com/sakemiki/QTL-seq/releases/latest) → `QTL-seq_GUI_ver1_02_mac.zip` |
 | Windows (WSL) application | [Releases](https://github.com/sakemiki/QTL-seq/releases/latest) → `QTL-seq_GUI_ver1_02_windows.zip` |
 | CUI version | `Run.sh` + `src/` |
-| Source code | `src/` (Windows launcher and installer: `windows/`) |
+| Source code | `src/` |
 | Test data | `test_data/` |
-| User manual | `QTL-seq_GUI_Manual.pdf` |
+| User manual | [Releases](https://github.com/sakemiki/QTL-seq/releases/latest) → `QTL-seq_GUI_Manual.pdf` |
 
 ## Contents
 
@@ -147,6 +147,10 @@ bash Run.sh --output /path/to/output --window-size 1000000
 > The output folder must be different from the folder containing `Run.sh` and from `src/`.
 > To see all available options, run `bash Run.sh --help`.
 
+> [!NOTE]
+> **Job schedulers (SLURM / PBS):** submit `Run.sh` from inside the `QTL-seq` folder (e.g., `cd QTL-seq` then `sbatch Run.sh`).
+> If you submit it from another folder, set the folder path with `QTLSEQ_DIR`, e.g., `sbatch --export=ALL,QTLSEQ_DIR=/path/to/QTL-seq Run.sh`.
+
 | Setting in `Run.sh` | Option | Description |
 |---|---|---|
 | `OUTPUT_FOLDER` | `--output` | Output folder |
@@ -194,7 +198,7 @@ Plots are written to `result/` and tables (SNP-index, confidence intervals, peak
 
 ## Source code
 
-The source code corresponding to QTL-seq GUI ver. 1.02 is in `src/`. The distributed macOS and Windows (WSL) applications were built from these files. The Windows launcher, installer and build script are in `windows/`.
+The source code corresponding to QTL-seq GUI ver. 1.02 is in `src/`. The distributed macOS and Windows (WSL) applications were built from these files.
 
 | File(s) | Description |
 | --- | --- |
@@ -233,35 +237,10 @@ If your Python is installed elsewhere, change this path to the location shown by
 python3 -c "import tkinterdnd2, os; print(os.path.dirname(tkinterdnd2.__file__))"
 ```
 
-### Windows version (`windows/`)
-
-| File | Description |
-| --- | --- |
-| `Run_windows.patch` | Difference between `src/Run.py` and the `Run.py` used for the Windows version. Only the example paths shown in the input fields are changed (e.g., `/Users/XXXXX/Desktop` → `/mnt/c/Users/XXXXX/Desktop`); the analysis is identical. |
-| `build_wsl.sh` | Builds the application (`QTL-seq_GUI_ver1_02_windows`) with Python 3.12 and PyInstaller inside WSL (Ubuntu, x86-64). |
-| `launcher/launcher.py`, `launcher/QTL-seq_GUI.spec`, `launcher/QTL-seq_GUI.ico` | Source, PyInstaller build file and icon of the launcher `QTL-seq_GUI.exe` (built on Windows with Python 3.13). The launcher only starts the application in WSL. |
-| `QTL-seq_GUI.vbs` | Alternative launcher. |
-| `install.sh` | Installer included in the Windows ZIP file. |
-
-To build the Windows application, copy `src/`, apply the patch, and run `build_wsl.sh` in WSL (edit the `SRC` path in the script to the folder containing the files):
-
-```bash
-cp -r src/ QTLseqGUI_windows_build/
-cd QTLseqGUI_windows_build
-patch -p0 Run.py < ../windows/Run_windows.patch
-bash ../windows/build_wsl.sh
-```
-
-To build the launcher, run the following in the Command Prompt on Windows:
-
-```bash
-cd windows\launcher
-pyinstaller QTL-seq_GUI.spec
-```
 
 ---
 
 ## Usage and contact
 
-See **`QTL-seq_GUI_Manual.pdf`** for how to use the tool and for details on the settings and output files.
+See **[QTL-seq_GUI_Manual.pdf](https://github.com/sakemiki/QTL-seq/releases/latest/download/QTL-seq_GUI_Manual.pdf)** for how to use the tool and for details on the settings and output files.
 For bug reports or requests, please use [Issues](https://github.com/sakemiki/QTL-seq/issues) or submit a Pull Request.

@@ -66,7 +66,32 @@ PYTHON="${PYTHON:-python3}"
 # =============================================================================
 # ここから下は編集不要
 # =============================================================================
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# QTL-seq フォルダ（src/Run_CUI.py がある場所）を探す。
+#   sbatch (SLURM) や qsub (PBS) で投入すると Run.sh はスプールディレクトリに
+#   コピーされて実行されるため、Run.sh 自身の場所は使えない。その場合は
+#   投入したディレクトリ (SLURM_SUBMIT_DIR / PBS_O_WORKDIR) を使う。
+#   それでも見つからない場合は環境変数 QTLSEQ_DIR で指定する。
+find_qtlseq_dir() {
+    local d
+    for d in "${QTLSEQ_DIR:-}" \
+             "$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)" \
+             "${SLURM_SUBMIT_DIR:-}" \
+             "${PBS_O_WORKDIR:-}" \
+             "$PWD"; do
+        if [ -n "$d" ] && [ -f "$d/src/Run_CUI.py" ]; then
+            echo "$d"
+            return 0
+        fi
+    done
+    return 1
+}
+
+if ! SCRIPT_DIR="$(find_qtlseq_dir)"; then
+    echo "Error: src/Run_CUI.py not found." >&2
+    echo "  Run this script from the QTL-seq folder (e.g. cd QTL-seq; sbatch Run.sh)," >&2
+    echo "  or set QTLSEQ_DIR=/path/to/QTL-seq." >&2
+    exit 1
+fi
 
 "$PYTHON" "$SCRIPT_DIR/src/Run_CUI.py" \
     --output "$OUTPUT_FOLDER" \
