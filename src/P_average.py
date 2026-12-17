@@ -30,8 +30,9 @@ def load_confidence_interval(output_folder):
     ci_dict = {}
     for _, row in ci_data.iterrows():
         try:
-            low_95 = float(row['average_low_95'])
-            high_95 = float(row['average_high_95'])
+            # ΔSNP-index の 95%信頼区間（ΔSNP-index の平均と比較するため）
+            low_95 = float(row['average_delta_95low'])
+            high_95 = float(row['average_delta_95high'])
         except (TypeError, ValueError):
             continue
         key = (row['Chr'], int(row['start']), int(row['end']))

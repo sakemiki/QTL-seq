@@ -48,7 +48,7 @@ def snp_sim_main(output_folder, bulk_number, bulk_type):
             line_a = line_a.strip()
             if line_a:
                 fields = line_a.split("\t")
-                min_depth = min(int(fields[5]), int(fields[7]))
+                min_depth = min(int(fields[7]), int(fields[9]))  # Abulk_depth, Bbulk_depth (P1,F1 pattern)
 
                 if min_depth >= 300 and depth_300_data:
                     output_line = f"{line_a}\t{depth_300_data['depth']}\t{depth_300_data['data']}"
