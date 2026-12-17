@@ -5,9 +5,6 @@ pyinstaller \
 --hidden-import=tkinterdnd2 \
 --add-data "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/tkinterdnd2:tkinterdnd2" \
 --add-data "F1_sim.txt:." \
-$(for i in $(seq 10 50); do echo --add-data "F2_${i}_sim.txt:."; done) \
-$(for i in $(seq 10 50); do echo --add-data "BC1F1_${i}_sim.txt:."; done) \
-$(for i in $(seq 10 50); do echo --add-data "RIL_${i}_sim.txt:."; done) \
 --add-data "P_singele_snpindex.py:." \
 --add-data "P_snpindex.py:." \
 --add-data "PF_singele_snpindex.py:." \

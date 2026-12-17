@@ -1,6 +1,8 @@
 # QTL-seq GUI ver. 1.02
 
-QTL-seq GUI is an application for QTL-seq analysis from BAM files. It is available for macOS and Windows (WSL). A command-line (CUI) version is also included.
+QTL-seq GUI is an application for QTL-seq analysis from BAM files. It is available for macOS and Windows (WSL).
+
+A command-line (CUI) version is not included in this repository. To use the CUI version (for example, on Linux or a server), please download it from [https://github.com/YuSugihara/QTL-seq](https://github.com/YuSugihara/QTL-seq).
 
 This repository contains:
 
@@ -8,7 +10,6 @@ This repository contains:
 | --- | --- |
 | macOS application | [Releases](https://github.com/sakemiki/QTL-seq/releases/latest) → `QTL-seq_GUI_ver1_02_mac.zip` |
 | Windows (WSL) application | [Releases](https://github.com/sakemiki/QTL-seq/releases/latest) → `QTL-seq_GUI_ver1_02_windows.zip` |
-| CUI version | `Run.sh` + `src/` |
 | Source code | `src/` |
 | Test data | `test_data/` |
 | User manual | [Releases](https://github.com/sakemiki/QTL-seq/releases/latest) → `QTL-seq_GUI_Manual.pdf` |
@@ -18,7 +19,6 @@ This repository contains:
 - [Requirements](#requirements)
 - [macOS](#macos)
 - [Windows (WSL)](#windows-wsl)
-- [CUI version](#cui-version)
 - [Test data](#test-data)
 - [Source code](#source-code)
 - [Usage and contact](#usage-and-contact)
@@ -27,13 +27,15 @@ This repository contains:
 
 ## Requirements
 
-All versions require [SAMtools](http://www.htslib.org/download/) and [BCFtools](http://www.htslib.org/download/). Their paths are entered in the GUI (or in `Run.sh` for the CUI version).
+QTL-seq GUI uses [SAMtools](http://www.htslib.org/download/) and [BCFtools](http://www.htslib.org/download/). Their paths are entered in the GUI.
 
-| Version | Additional requirements |
+| Version | Requirements |
 | --- | --- |
-| macOS | None (Python is bundled in the application) |
-| Windows (WSL) | Windows 10 (21H2 or later) or Windows 11 with WSL 2 and Ubuntu (SAMtools and BCFtools are installed by `install.sh`) |
-| CUI / running from source | Python 3.12 and the packages in `requirements.txt` |
+| macOS | Install SAMtools and BCFtools separately. Python is not needed (it is bundled in the application). |
+| Windows (WSL) | Windows 10 (21H2 or later) or Windows 11 with WSL 2 and Ubuntu. SAMtools and BCFtools are installed by `install.sh`. |
+| Running from source | Python 3.12 and the packages in `requirements.txt` |
+
+Input BAM files must be sorted, and each BAM file needs its index file (`.bam.bai`) in the same folder.
 
 ---
 
@@ -117,59 +119,6 @@ To uninstall, delete `QTL-seq_GUI.exe` and the extracted folder, and run `rm -r 
 
 ---
 
-## CUI version
-
-The command-line version runs the same analysis without a graphical interface, which is useful on servers or for batch processing. On Linux, please use this version. It uses the same scripts in `src/` as the GUI and produces the same output.
-
-1. Download this repository and install the required Python packages:
-
-   ```bash
-   git clone https://github.com/sakemiki/QTL-seq.git
-   cd QTL-seq
-   pip3 install -r requirements.txt
-   ```
-
-2. Open `Run.sh` in a text editor and edit the settings at the top (output folder, tool paths, FASTA file, BAM files, and parameters).
-3. Run the analysis:
-
-   ```bash
-   bash Run.sh
-   ```
-
-Settings can also be overridden from the command line without editing the file:
-
-```bash
-bash Run.sh --output /path/to/output --window-size 1000000
-```
-
-> [!NOTE]
-> Each BAM file must be sorted and have a corresponding `.bam.bai` index file in the same folder.
-> The output folder must be different from the folder containing `Run.sh` and from `src/`.
-> To see all available options, run `bash Run.sh --help`.
-
-> [!NOTE]
-> **Job schedulers (SLURM / PBS):** submit `Run.sh` from inside the `QTL-seq` folder (e.g., `cd QTL-seq` then `sbatch Run.sh`).
-> If you submit it from another folder, set the folder path with `QTLSEQ_DIR`, e.g., `sbatch --export=ALL,QTLSEQ_DIR=/path/to/QTL-seq Run.sh`.
-
-| Setting in `Run.sh` | Option | Description |
-|---|---|---|
-| `OUTPUT_FOLDER` | `--output` | Output folder |
-| `SAMTOOLS` / `BCFTOOLS` | `--samtools` / `--bcftools` | Paths to SAMtools and BCFtools |
-| `FASTA` | `--fasta` | Reference genome (FASTA) |
-| `PATTERN` | `--pattern` | Parent pattern: `P1` / `P1P2` / `P1F1` / `P1P2F1` |
-| `BULK` | `--bulk` | `single` / `double` |
-| `BULK_TYPE` | `--bulk-type` | Population type: `RIL` / `F2` / `BC1F1` |
-| `P1_BAM`, `P2_BAM`, `F1_BAM`, `ABULK_BAM`, `BBULK_BAM` | `--p1-bam` etc. | BAM files (unused ones are ignored) |
-| `P1_NAME` … `BBULK_NAME` | `--p1-name` etc. | Sample names (must be unique) |
-| `FILTER_DEPTH` | `--filter-depth` | Minimum depth for SNP filtering (default: 10) |
-| `WINDOW_SIZE` / `STEP_SIZE` | `--window-size` / `--step-size` | Sliding window size and step (bp) |
-| `BULK_NUMBER` | `--bulk-number` | Number of individuals per bulk (if different, the smaller value) |
-| `REMOVAL_SNPINDEX` | `--removal-snpindex` | SNPs below this SNP-index in both bulks are removed |
-| `ABULK_COLOR` / `BBULK_COLOR` / `DELTA_COLOR` | `--abulk-color` etc. | Plot colors (matplotlib color names; see `src/color.txt`) |
-| `NUMBER_OF_ROW` | `--side` | Number of columns used to arrange the plots |
-
----
-
 ## Test data
 
 `test_data/` contains a small dataset for checking that the software works.
@@ -181,16 +130,7 @@ bash Run.sh --output /path/to/output --window-size 1000000
 | `Abulk.sort.bam`, `Bbulk.sort.bam` | Bulk A and bulk B |
 | `*.bam.bai` | BAM index files |
 
-To try it, select these files in the GUI (or set them in `Run.sh`) with pattern `P1P2F1` or `P1P2`, bulk `double`, and population type `F2`. With the CUI version, for example:
-
-```bash
-bash Run.sh --output ~/qtlseq_test_output \
-    --samtools "$(which samtools)" --bcftools "$(which bcftools)" \
-    --fasta test_data/test_refarence.fasta \
-    --p1-bam test_data/P1.sort.bam --p2-bam test_data/P2.sort.bam \
-    --f1-bam test_data/F1.sort.bam \
-    --abulk-bam test_data/Abulk.sort.bam --bbulk-bam test_data/Bbulk.sort.bam
-```
+To try it, select these files in the GUI with filter pattern `P1 , P2 , F1` (or `P1 , P2`), bulk `double`, and bulk type `F2`.
 
 Plots are written to `result/` and tables (SNP-index, confidence intervals, peak regions) to `txt/` in the output folder.
 
@@ -203,10 +143,10 @@ The source code corresponding to QTL-seq GUI ver. 1.02 is in `src/`. The distrib
 | File(s) | Description |
 | --- | --- |
 | `Run.py` | Main program of the GUI version. Start the GUI from this file. |
-| `Run_CUI.py` | Main program of the CUI version (called from `Run.sh`). |
 | `P_*.py`, `PP_*.py`, `PF_*.py`, `PPF_*.py` | Analysis modules for each parental/F1 sample combination (BAM splitting, VCF generation, SNP-index calculation, confidence intervals, peak detection, plotting). Files containing `singele` are used for single-bulk analysis. |
 | `bam_*.py`, `make_vcf*.py`, `average*.py`, `confidence_interval.py`, `peak.py`, `plot.py`, `snp_sim.py`, `figure_legend*.py`, `move.py`, `Run_*.py` | Shared analysis and helper modules. |
-| `F1_sim.txt`, `F2_*_sim.txt`, `BC1F1_*_sim.txt`, `RIL_*_sim.txt` | Simulated SNP-index tables used to calculate confidence intervals for each population type (F2, BC1F1, RIL) and bulk size (10–50 individuals). |
+| `make_sim.py` | Creates the simulated SNP-index table (`F2_<n>_sim.txt`, `BC1F1_<n>_sim.txt` or `RIL_<n>_sim.txt`) used for the confidence intervals, only for the selected population type and bulk size (1–1000 individuals), at the start of each analysis. |
+| `F1_sim.txt` | Simulated SNP-index range expected for a heterozygous F1 (used by the F1 filter). |
 | `color.txt` | List of color names available for plots. |
 | `QTL-seq_GUI_ver1_02.spec`, `build.sh`, `QTL_seq_GUI.icns` | PyInstaller build files and application icon. |
 

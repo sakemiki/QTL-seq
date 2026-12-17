@@ -58,11 +58,10 @@ if getattr(sys, 'frozen', False):
     application_path = sys._MEIPASS  
 else:
     application_path = os.path.dirname(os.path.abspath(__file__)) 
+# F2 / BC1F1 / RIL simulation tables are no longer bundled: make_sim.py creates
+# only the one needed for the selected bulk type and bulk number at run time.
 file_paths = {
     'F1': ['F1_sim.txt'],
-    'F2': [f'F2_{i}_sim.txt' for i in range(10, 51)],
-    'BC1F1': [f'BC1F1_{i}_sim.txt' for i in range(10, 51)],
-    'RIL': [f'RIL_{i}_sim.txt' for i in range(10, 51)]
 }
 
 for group, filenames in file_paths.items():
@@ -558,32 +557,32 @@ class BamWindow(tk.Frame):
     def browse_folderP1bam(self):
         file_path = filedialog.askopenfilename()
         if file_path:
-            self.p1_entry.delete(0, tk.END)
-            self.p1_entry.insert(0, file_path)
+            self.p1_bam_entry.delete(0, tk.END)
+            self.p1_bam_entry.insert(0, file_path)
 
     def browse_folderP2bam(self):
         file_path = filedialog.askopenfilename()
         if file_path:
-            self.p2_entry.delete(0, tk.END)
-            self.p2_entry.insert(0, file_path)
+            self.p2_bam_entry.delete(0, tk.END)
+            self.p2_bam_entry.insert(0, file_path)
 
     def browse_folderF1bam(self):
         file_path = filedialog.askopenfilename()
         if file_path:
-            self.f1_entry.delete(0, tk.END)
-            self.f1_entry.insert(0, file_path)
+            self.f1_bam_entry.delete(0, tk.END)
+            self.f1_bam_entry.insert(0, file_path)
 
     def browse_folderAbam(self):
         file_path = filedialog.askopenfilename()
         if file_path:
-            self.abulk_entry.delete(0, tk.END)
-            self.abulk_entry.insert(0, file_path)
+            self.abulk_bam_entry.delete(0, tk.END)
+            self.abulk_bam_entry.insert(0, file_path)
 
     def browse_folderBbam(self):
         file_path = filedialog.askopenfilename()
         if file_path:
-            self.bbulk_entry.delete(0, tk.END)
-            self.bbulk_entry.insert(0, file_path)
+            self.bbulk_bam_entry.delete(0, tk.END)
+            self.bbulk_bam_entry.insert(0, file_path)
 
     ############################################################
     # GUI
@@ -960,18 +959,17 @@ class BamWindow(tk.Frame):
             application_path = sys._MEIPASS
         else:
             application_path = os.path.dirname(os.path.abspath(__file__))
+        # --- simulation table: create only the one for the selected bulk type / bulk number ---
+        if not (1 <= bulk_number <= 1000):
+            messagebox.showerror("Error", "Please enter the bulk number as an integer from 1 to 1000.")
+            self.master.after(0, self._finish_analysis)
+            return
+        self.master.after(0, self.update_progress, 5, "Creating the simulation table...")
+        from make_sim import main as make_sim_main
+        make_sim_main(output_folder, bulk_number, bulk_type)
         # --- file copy ---
         file_paths = []
         file_paths.append(os.path.join(application_path, 'F1_sim.txt'))
-        file_paths.extend([
-            os.path.join(application_path, f'F2_{i}_sim.txt') for i in range(10, 51)
-        ])
-        file_paths.extend([
-            os.path.join(application_path, f'BC1F1_{i}_sim.txt') for i in range(10, 51)
-        ])
-        file_paths.extend([
-            os.path.join(application_path, f'RIL_{i}_sim.txt') for i in range(10, 51)
-        ])
         snp_files = [
             'P_singele_snpindex', 'PF_singele_snpindex', 'P_snpindex', 'PF_snpindex',
             'PP_singele_snpindex', 'PP_snpindex', 'PPF_singele_snpindex', 'PPF_snpindex'
