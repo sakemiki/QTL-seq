@@ -1,5 +1,9 @@
 # QTL-seq GUI ver. 1.02
 
+[![GitHub release](https://img.shields.io/github/v/release/sakemiki/QTL-seq.svg)](https://github.com/sakemiki/QTL-seq/releases)
+
+<img src="images/logo.png" width="200" alt="QTL-seq GUI logo">
+
 QTL-seq GUI is an application for QTL-seq analysis from BAM files. It is available for macOS and Windows (WSL).
 
 A command-line (CUI) version is not included in this repository. To use the CUI version (for example, on Linux or a server), please download it from [https://github.com/YuSugihara/QTL-seq](https://github.com/YuSugihara/QTL-seq).
